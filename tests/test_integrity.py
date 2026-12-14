@@ -11,6 +11,7 @@ from yoraito_captable.models import EquityGrant, GrantType, Stakeholder, Transac
 from yoraito_captable.records import load_company
 from yoraito_captable.storage import CapTableStore
 from yoraito_captable.web.app import app
+from conftest import ui_text
 
 
 def test_bad_data_is_reported_as_required_fixes():
@@ -55,4 +56,4 @@ def test_drafts_task_and_class_totals_export():
     summary = zipfile.ZipFile(io.BytesIO(client.get(f"/api/companies/{c}/captable.xlsx?detail=summary").content))
     assert len([n for n in full.namelist() if n.startswith("xl/worksheets/")]) == 2
     assert [n for n in summary.namelist() if n.startswith("xl/worksheets/")] == ["xl/worksheets/sheet1.xml"]
-    assert "goTo" in client.get("/").text
+    assert "goTo" in ui_text(client)

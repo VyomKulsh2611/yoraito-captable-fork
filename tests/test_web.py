@@ -24,6 +24,17 @@ def test_index_page():
     assert "yoraito-captable" in response.text
 
 
+def test_index_page_runs_under_the_desktop_csp():
+    """The desktop shell serves every page with script-src 'self': an inline script never runs there."""
+    import re
+    html = client.get("/").text
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), "inline <script> is blocked by the desktop CSP"
+    assert not re.search(r"\son[a-z]+\s*=", html), "inline on...= handlers are blocked by the desktop CSP"
+    assert '<script src="/static/app.js"></script>' in html
+    assert client.get("/static/app.js").status_code == 200
+
+
+
 def test_create_company():
     response = client.post("/api/companies", data={"name": "Test Corp", "jurisdiction": "US"})
     assert response.status_code == 200

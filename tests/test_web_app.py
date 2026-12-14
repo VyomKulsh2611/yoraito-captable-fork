@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from yoraito_captable.web.app import app
+from conftest import ui_text
 
 client = TestClient(app)
 
@@ -117,7 +118,7 @@ def test_excel_export_has_both_sheets_with_formulas(acme):
 
 
 def test_the_page_has_every_section():
-    page = client.get("/").text
+    page = ui_text(client)
     for route in ("#/dashboard", "#/captable", "#/stakeholders", "#/securities", "#/valuations", "#/health", "#/activity", "#/settings"):
         assert route in page
     assert "—" not in page and "–" not in page
