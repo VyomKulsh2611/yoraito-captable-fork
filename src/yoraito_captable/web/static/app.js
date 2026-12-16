@@ -34,8 +34,11 @@ const colorOf = {};
 function color(key) { if (!(key in colorOf)) colorOf[key] = `var(${palette[Object.keys(colorOf).length % palette.length]})`; return colorOf[key]; }
 
 /* Forms are built from field lists; required fields are starred, help text sits under the input. */
+// Every input gets its own id: the same form can be on the page and in an edit dialog at once (the Add share class form
+// and Edit share class), and a label must point at its own input or the dialog's fields have no names.
+let fieldSeq = 0;
 function field(f, value) {
-  const id = "f-" + f.name;
+  const id = `f-${f.name}-${++fieldSeq}`;
   const req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : "";
   let input;
   if (f.type === "select") {

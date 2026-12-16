@@ -35,7 +35,11 @@ To propose grants, use captable_check_grants (nothing saved) or captable_create_
 grants in a draft are issued only by a person, in the web app (Issue equity) or with `yoraito-captable draft issue`.
 captable_model_round and captable_waterfall model a round and an exit without changing anything."""
 
-mcp = MCPServer(name="yoraito-captable", instructions=server_instructions("yoraito-captable: cap table management.", WORKFLOW))
+from yoraito_captable import __version__  # noqa: E402
+
+# The version goes in the server's hello, so a client (YoraitoWork, Claude Desktop) can tell which build it reached.
+mcp = MCPServer(name="yoraito-captable", version=__version__,
+                instructions=server_instructions("yoraito-captable: cap table management.", WORKFLOW))
 
 # Writes change the cap table; AI clients use these hints to ask the user before calling one.
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
