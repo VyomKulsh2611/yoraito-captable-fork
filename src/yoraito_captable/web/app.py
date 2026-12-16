@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Form, UploadFile
+from pydantic import BaseModel
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -713,6 +714,32 @@ def assistant_status():
     """The model the assistant and the other AI features would use (provider, model, on this computer or not)."""
     from yoraito_captable.llm import describe_model
     return _json(describe_model())
+
+
+@app.get("/api/ai/settings")
+def ai_settings_get():
+    """The saved AI provider settings, including whether a key is saved (never the key)."""
+    from yoraito_captable import ai_config
+    return _json(ai_config.public_status())
+
+
+class AiSettingsBody(BaseModel):
+    provider: str = "auto"
+    model: str = ""
+    base_url: str = ""
+    api_key: str = ""
+    clear_api_key: bool = False
+
+
+@app.post("/api/ai/settings")
+def ai_settings_save(body: AiSettingsBody):
+    """Save the AI provider chosen in the app; it takes effect immediately and is stored locally."""
+    from yoraito_captable import ai_config
+    try:
+        status = ai_config.save_settings(body.provider, body.model, body.base_url, body.api_key, body.clear_api_key)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
+    return _json({**status, "saved": True})
 
 
 @app.post("/api/companies/{company_id}/assistant")

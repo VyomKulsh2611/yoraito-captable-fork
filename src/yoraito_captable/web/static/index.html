@@ -227,6 +227,14 @@ body.asking .shell { margin-right: 420px; }
 .askpanel { margin-bottom: 20px; }
 .askpanel .sugg { padding: 0 16px 12px; }
 
+#ai-dialog { border: 0; border-radius: 10px; padding: 0; width: min(540px, calc(100% - 32px)); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.28); }
+#ai-dialog::backdrop { background: rgba(10,15,13,.42); }
+#ai-dialog header { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#ai-dialog header h2 { margin: 0; font-size: 16px; }
+#ai-dialog .body { padding: 14px 16px; }
+#ai-dialog label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+#ai-dialog input, #ai-dialog select { padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+#ai-dialog .stack { gap: 10px; }
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
   .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -246,6 +254,7 @@ body.asking .shell { margin-right: 420px; }
     <div class="brand">yoraito-captable<small>Cap table on this computer</small></div>
     <button class="btn small" id="goto" type="button" style="justify-content:space-between">Go to... <span class="muted">Ctrl K</span></button>
     <button class="btn small" id="askbtn" type="button" style="justify-content:space-between" aria-controls="ask">Ask AI <span class="muted">Ctrl J</span></button>
+    <button class="btn small" id="ai-settings-btn" type="button" style="justify-content:space-between">AI settings <span class="muted" id="ai-status">AI: off</span></button>
     <select id="company" aria-label="Company"></select>
     <nav class="nav" id="nav">
       <a href="#/dashboard" data-page="dashboard">Dashboard</a>
@@ -266,6 +275,26 @@ body.asking .shell { margin-right: 420px; }
   </aside>
   <main class="main" id="main" tabindex="-1"></main>
 </div>
+<dialog id="ai-dialog" aria-labelledby="ai-title">
+  <form id="ai-form">
+    <header><h2 id="ai-title">AI settings</h2><button class="btn small" type="button" id="ai-close">Close</button></header>
+    <div class="body stack">
+      <p class="muted">Choose one model provider for the assistant and the other AI features. Settings are saved only on this computer; the API key is never shown again. With Ollama, nothing leaves this computer.</p>
+      <label>Provider<select id="ai-provider">
+        <option value="auto">Auto (local Ollama if installed)</option>
+        <option value="ollama">Ollama (local model)</option>
+        <option value="openai">OpenAI / OpenAI-compatible</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="off">Off</option>
+      </select></label>
+      <label id="ai-base-field">Base URL (OpenAI-compatible / Ollama)<input id="ai-base" type="text" maxlength="300" autocomplete="off" placeholder="https://api.openai.com/v1"></label>
+      <label for="ai-model">Model (optional)</label><input id="ai-model" type="text" maxlength="120" autocomplete="off" placeholder="Default for the provider">
+      <label for="ai-key">API key</label><input id="ai-key" type="password" maxlength="300" autocomplete="off" placeholder="Paste API key">
+      <p class="muted" id="ai-msg" role="status"></p>
+      <div class="row" style="justify-content:flex-end"><button class="btn small" type="button" id="ai-cancel">Cancel</button><button class="btn small primary" type="submit" id="ai-save">Save</button></div>
+    </div>
+  </form>
+</dialog>
 <aside class="ask" id="ask" aria-label="Yoraito AI" hidden>
   <header><div class="row"><h2>Yoraito AI</h2><span class="row" style="gap:6px"><button class="btn small" type="button" id="asknew">New chat</button><button class="btn small" type="button" id="askclose">Close</button></span></div>
     <div class="model">AI proposes; nothing changes until you click Apply.</div><div class="model" id="askmodel">Checking for a model...</div></header>

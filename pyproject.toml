@@ -1,6 +1,6 @@
 [project]
 name = "yoraito-captable"
-version = "0.1.0a4"
+version = "0.1.0a5"
 description = "Open-source cap table management. Track equity, vesting, SAFEs, dilution modeling. Like Carta but free and local-first."
 readme = "README.md"
 requires-python = ">=3.11"

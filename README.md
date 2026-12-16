@@ -211,7 +211,9 @@ Installed next to **yoraito-mcp**, the same tools join its shared server through
 
 ## AI Integration
 
-Works with any OpenAI-compatible endpoint (Ollama, OpenAI, Anthropic, etc.):
+In the web or desktop app, open **AI settings** in the sidebar to choose a provider: local Ollama, OpenAI / OpenAI-compatible or Anthropic, with an optional model and API key. Settings are saved only on this computer (`ai-settings.json`); the API key is never shown again. AI stays off until you select a provider (or a local Ollama is found in Auto mode).
+
+For the CLI/MCP, environment variables also work:
 ```bash
 export YORAITO_AI_PROVIDER=ollama  # or openai, anthropic, auto
 export YORAITO_AI_MODEL=llama3.2   # or gpt-4o, claude-sonnet-4-20250514
@@ -220,9 +222,9 @@ export YORAITO_AI_BASE_URL=http://localhost:11434/v1
 
 With nothing set, a running Ollama is found by itself and its first model is used; set `YORAITO_AI_MODEL` to choose
 one (Yoraito AI was tried with `qwen3.5:4b`, about 10 seconds an answer on a laptop GPU). Ollama is called through its
-own API, so it needs no extra package; `YORAITO_AI_CONTEXT` sets its context window (default 16384 tokens). OpenAI and
-Anthropic need `pip install yoraito-captable[ai]` only for the one-shot AI notes; Yoraito AI calls every provider
-directly. `GET /api/assistant` says which model is in use, never the key.
+own API, so it needs no extra package; `YORAITO_AI_CONTEXT` sets its context window (default 16384 tokens). All
+providers use plain HTTP, so the packaged app needs no extra SDK packages. `GET /api/assistant` says which model is in
+use, never the key; `GET /api/ai/settings` and `POST /api/ai/settings` read and save the local settings.
 
 ## AI boundary
 

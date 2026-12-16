@@ -23,7 +23,7 @@ from typing import Any
 from yoraito_captable.llm import get_llm_call
 
 MAX_PAYLOAD_CHARS = 60_000
-NO_MODEL = "No AI model is configured (set YORAITO_AI_PROVIDER and its key, or run Ollama); the checks done by code are complete without it."
+NO_MODEL = "No AI model is configured (open AI settings to choose Ollama or add a provider key); the checks done by code are complete without it."
 
 
 def pseudonymize(records) -> tuple[dict, dict[str, str]]:

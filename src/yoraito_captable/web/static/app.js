@@ -804,7 +804,7 @@ pages.settings = async (main, arg) => {
 
 /* ---------- shell ---------- */
 const titles = { reports: "Reports", scenarios: "Scenarios", compliance: "Compliance", import: "Import a cap table", issue: "Issue equity", dashboard: "Dashboard", captable: "Cap table", stakeholders: "Stakeholders", securities: "Securities", valuations: "Valuations (409A)", health: "Health checks", activity: "Activity", settings: "Share classes, plans and rounds" };
-function setTitle(text) { const h = $("#title"); if (h) h.textContent = text; document.title = `${text} · yoraito-captable`; }
+function setTitle(text) { const h = $("#title"); if (h) h.textContent = text; document.title = `${text} - yoraito-captable`; }
 
 function welcome(main) {
   main.innerHTML = `<div class="welcome"><h1>Set up your first company</h1><p class="lead">The cap table is kept on this computer, in your own data folder. Add the company first; a checklist then takes you through its share classes, the people who hold equity and what they hold. Already have a cap table in a spreadsheet or another tool? Add the company, then use Import.</p><div class="panel"><div class="body" id="w"></div></div></div>`;
@@ -922,7 +922,7 @@ async function applyProposal(i) {
 async function showModel() {
   try { chat.model = await api("/api/assistant"); } catch (e) { chat.model = { configured: false }; }
   const m = chat.model;
-  $("#askmodel").innerHTML = !m.configured ? "No model configured. Run Ollama on this computer, or set YORAITO_AI_PROVIDER and its key."
+  $("#askmodel").innerHTML = !m.configured ? "No model configured. Open AI settings to choose Ollama or add an API key."
     : m.local ? `Model <b>${esc(m.model)}</b>, running on this computer. Nothing leaves it.`
     : `Model <b>${esc(m.model)}</b> (${esc(m.provider)}). Stakeholder names are sent as labels and put back here.`;
 }
@@ -949,6 +949,54 @@ async function askNow() {
   } catch (e) { Object.assign(pending, { thinking: false, error: e.message }); }
   finally { chat.busy = false; $("#asksend").disabled = false; if (state.company === company) drawChat(); }
 }
+async function refreshAiStatus() {
+  try {
+    const s = await api("/api/ai/settings");
+    const badge = $("#ai-status");
+    if (badge) badge.textContent = s.configured ? "AI: on" : "AI: off";
+  } catch (e) { /* keep the plain off label */ }
+}
+function syncAiSettingsFields() {
+  const p = $("#ai-provider").value;
+  const off = p === "off";
+  $("#ai-model").disabled = off;
+  $("#ai-key").disabled = off;
+  $("#ai-base").disabled = off || p === "anthropic";
+  $("#ai-base-field").hidden = off || p === "anthropic";
+  $("#ai-base").placeholder = p === "ollama" ? "http://localhost:11434/v1" : "https://api.openai.com/v1";
+}
+async function showAiSettings() {
+  let s;
+  try { s = await api("/api/ai/settings"); } catch (e) { toast(e.message); return; }
+  $("#ai-provider").value = s.provider || "auto";
+  $("#ai-model").value = s.provider === "off" ? "" : (s.model || "");
+  $("#ai-base").value = s.base_url || "";
+  $("#ai-key").value = "";
+  $("#ai-key").placeholder = s.api_key_saved ? "Saved - leave blank to keep it" : (s.provider === "ollama" ? "Not needed for Ollama" : "Paste API key");
+  $("#ai-msg").textContent = s.configured ? `AI is on (${s.active_provider || s.provider}${s.model ? " - " + s.model : ""}).` : (s.hint || "");
+  syncAiSettingsFields();
+  $("#ai-dialog").showModal();
+}
+$("#ai-settings-btn").onclick = showAiSettings;
+$("#ai-provider").onchange = syncAiSettingsFields;
+$("#ai-close").onclick = () => $("#ai-dialog").close();
+$("#ai-cancel").onclick = () => $("#ai-dialog").close();
+$("#ai-form").onsubmit = async e => {
+  e.preventDefault();
+  const button = $("#ai-save"); button.disabled = true; $("#ai-msg").textContent = "Saving...";
+  try {
+    const s = await post("/api/ai/settings", {
+      provider: $("#ai-provider").value, model: $("#ai-model").value.trim(),
+      base_url: $("#ai-base").value.trim(), api_key: $("#ai-key").value,
+    });
+    $("#ai-dialog").close(); chat.model = null; await refreshAiStatus();
+    toast(s.configured ? "AI settings saved" : "AI is off");
+    if (!$("#ask").hidden) await showModel();
+  } catch (err) { $("#ai-msg").textContent = err.message; }
+  finally { button.disabled = false; }
+};
+$("#askmodel").onclick = () => { if (chat.model && !chat.model.configured) showAiSettings(); };
+
 $("#askbtn").onclick = () => $("#ask").hidden ? openAsk() : closeAsk();
 $("#askclose").onclick = closeAsk;
 $("#asknew").onclick = () => { chat.log[state.company] = []; drawChat(); $("#askq").focus(); };
@@ -987,6 +1035,7 @@ function goTo() {
   }).catch(() => {});
 }
 $("#goto").onclick = goTo;
+refreshAiStatus();
 document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); goTo(); } });
 
 $("#company").onchange = e => {

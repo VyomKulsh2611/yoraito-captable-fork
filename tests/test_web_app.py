@@ -122,3 +122,28 @@ def test_the_page_has_every_section():
     for route in ("#/dashboard", "#/captable", "#/stakeholders", "#/securities", "#/valuations", "#/health", "#/activity", "#/settings"):
         assert route in page
     assert "—" not in page and "–" not in page
+
+
+def test_ai_settings_can_be_saved_and_never_return_the_key():
+    off_first = client.post("/api/ai/settings", json={"provider": "off"})
+    assert off_first.status_code == 200 and off_first.json()["configured"] is False
+    assert client.get("/api/ai/settings").json()["configured"] is False
+    assert client.post("/api/ai/settings", json={"provider": "openai"}).status_code == 400
+    saved = client.post("/api/ai/settings", json={"provider": "openai", "api_key": "sk-test-secret", "model": "gpt-4o-mini"})
+    assert saved.status_code == 200 and saved.json()["configured"] is True
+    assert "sk-test-secret" not in saved.text
+    status = client.get("/api/ai/settings").json()
+    assert status["provider"] == "openai" and status["active_provider"] == "openai"
+    assert status["api_key_saved"] is True and "sk-test-secret" not in str(status)
+    from yoraito_captable.llm import _resolve
+    assert _resolve()["provider"] == "openai" and _resolve()["api_key"] == "sk-test-secret"
+    off = client.post("/api/ai/settings", json={"provider": "off"}).json()
+    assert off["configured"] is False and _resolve() is None
+    assert client.post("/api/ai/settings", json={"provider": "auto", "base_url": "not a url"}).status_code == 400
+    page = ui_text(client)
+    assert 'id="ai-settings-btn"' in page and "/api/ai/settings" in page
+
+
+def test_local_ollama_settings_need_no_key():
+    saved = client.post("/api/ai/settings", json={"provider": "ollama", "base_url": "http://localhost:11434/v1", "model": "llama3.2"})
+    assert saved.status_code == 200 and saved.json()["configured"] is True and saved.json()["api_key_saved"] is False

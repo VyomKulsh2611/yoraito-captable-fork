@@ -145,7 +145,7 @@ def _ask_model(text: str, store, company_id: str) -> tuple[dict[str, dict], str 
     from .llm import get_llm_call
     call = get_llm_call()
     if call is None:
-        return {}, "no model is configured (set YORAITO_AI_PROVIDER); the fields found by the rules stand", []
+        return {}, "no model is configured (open AI settings to choose one); the fields found by the rules stand", []
     people = sorted(row["name"] for row in store.get_stakeholders(company_id))
     labels = {f"Stakeholder {i}": name for i, name in enumerate(people, start=1)}   # label -> name
     hidden = hide(text, labels)

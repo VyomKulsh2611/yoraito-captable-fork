@@ -2,7 +2,7 @@
   "name": "Yoraito Cap Table",
   "id": "captable",
   "appId": "ai.yoraito.captable",
-  "version": "0.1.0-alpha.4",
+  "version": "0.1.0-alpha.5",
   "description": "Local cap table management: equity, vesting, SAFEs, rounds and 409A valuations.",
   "mcp": {
     "name": "yoraito-captable-mcp",
@@ -18,8 +18,7 @@
     "blockedRoutes": [],
     "scrubEnv": [
       "OPENAI_API_KEY",
-      "ANTHROPIC_API_KEY",
-      "YORAITO_AI_API_KEY"
+      "ANTHROPIC_API_KEY"
     ],
     "env": {},
     "legacyDataDirs": []

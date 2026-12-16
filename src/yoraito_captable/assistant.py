@@ -29,8 +29,8 @@ from .llm import describe_model, get_chat_call
 from .storage import CapTableStore
 
 MAX_ROUNDS = 5
-NO_MODEL = ("No AI model is configured. Run Ollama on this computer (it is found by itself), or set YORAITO_AI_PROVIDER "
-            "and its key; every page works without one.")
+NO_MODEL = ("No AI model is configured. Open AI settings to choose Ollama on this computer or add a provider key; "
+            "every page works without one.")
 
 SYSTEM = """You are the assistant inside yoraito-captable, the cap table of {company}. Today is {today}.
 Answer questions about this company's equity using the tools: they return numbers calculated by the app. Use only

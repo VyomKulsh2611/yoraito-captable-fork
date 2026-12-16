@@ -8,6 +8,9 @@ import time
 import urllib.error
 import urllib.request
 from typing import Callable
+from urllib.parse import urlsplit
+
+from . import ai_config
 
 OLLAMA_URL = "http://localhost:11434"
 LOCAL_HOST_HINTS = ("ollama", "localhost", "127.0.0.1")
@@ -47,11 +50,18 @@ def _is_ollama(base_url: str) -> bool:
 
 
 def _resolve() -> dict | None:
-    """The configured provider, key, base URL and model, or None when no model is reachable."""
-    provider = os.environ.get("YORAITO_AI_PROVIDER", "auto").lower()
-    api_key = os.environ.get("YORAITO_AI_API_KEY", "")
-    base_url = os.environ.get("YORAITO_AI_BASE_URL", "")
-    model = os.environ.get("YORAITO_AI_MODEL", "")
+    """The configured provider, key, base URL and model, or None when no model is reachable.
+
+    Saved AI settings (chosen in the app's AI settings) take precedence; otherwise
+    the YORAITO_AI_* environment variables apply for CLI/MCP use.
+    """
+    env = ai_config.effective_env()
+    if env["provider"] in ("off", "none"):
+        return None
+    provider = env["provider"]
+    api_key = env["api_key"]
+    base_url = env["base_url"]
+    model = env["model"]
 
     if provider == "auto":
         if api_key.startswith("sk-ant-"):
@@ -250,34 +260,38 @@ def get_chat_call():
     return _make_openai_chat(config["api_key"], config["base_url"], config["model"])
 
 
+def _chat_completions_url(base_url: str) -> str:
+    root = base_url.rstrip("/")
+    if root.endswith("/v1"):
+        return root + "/chat/completions"
+    if not urlsplit(root).path.strip("/"):
+        return root + "/v1/chat/completions"
+    return root + "/chat/completions"
+
+
 def _make_openai_call(api_key: str, base_url: str, model: str):
+    """One-shot call over plain HTTP, so it works in the packaged app without the OpenAI SDK."""
+    url = _chat_completions_url(base_url)
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+
     def llm_call(system_prompt: str, user_prompt: str) -> str:
-        try:
-            from openai import OpenAI
-        except ImportError:
-            raise ImportError("openai package required. Install with: pip install openai")
-        client = OpenAI(api_key=api_key, base_url=base_url, timeout=_timeout(), max_retries=0)
-        response = client.chat.completions.create(
-            model=model,
-            messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
-            temperature=0.3, max_tokens=2000,
-        )
-        return response.choices[0].message.content or ""
+        reply = _post_json(url, {
+            "model": model,
+            "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+            "temperature": 0.3, "max_tokens": 2000,
+        }, headers)
+        return (((reply.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
     return llm_call
 
 
 def _make_anthropic_call(api_key: str, model: str):
+    """One-shot Anthropic call over plain HTTP, so it works in the packaged app without an SDK."""
     def llm_call(system_prompt: str, user_prompt: str) -> str:
-        try:
-            from anthropic import Anthropic
-        except ImportError:
-            raise ImportError("anthropic package required. Install with: pip install anthropic")
-        client = Anthropic(api_key=api_key, timeout=_timeout(), max_retries=0)
-        response = client.messages.create(
-            model=model, max_tokens=2000, system=system_prompt,
-            messages=[{"role": "user", "content": user_prompt}],
-        )
-        return response.content[0].text if response.content else ""
+        reply = _post_json("https://api.anthropic.com/v1/messages", {
+            "model": model, "max_tokens": 2000, "system": system_prompt,
+            "messages": [{"role": "user", "content": user_prompt}],
+        }, {"x-api-key": api_key, "anthropic-version": "2023-06-01"})
+        return "".join(block.get("text", "") for block in reply.get("content", []) if block.get("type") == "text")
     return llm_call
 
 

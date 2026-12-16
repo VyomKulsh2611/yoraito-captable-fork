@@ -420,7 +420,8 @@ def write_release_notes(
 
 * Installer: `{installer.name}` ({size:,} bytes, {size / (1024 * 1024):.0f} MB), Windows 10/11, 64-bit
 * SHA-256: `{checksum}`. Check it in PowerShell: `Get-FileHash .\\{installer.name} -Algorithm SHA256`
-{mcp_line}{notices_line}* Installs for the current user; no administrator rights needed.
+{mcp_line}{notices_line}* AI is optional and off unless configured: open **AI settings** in the app to choose a local Ollama model, an OpenAI-compatible server or Anthropic. No API call is made until you save a provider.
+* Installs for the current user; no administrator rights needed.
 * Data: `%USERPROFILE%\\.yoraito\\{tool['id']}\\` (or `%YORAITO_HOME%\\{tool['id']}\\`). Uninstalling keeps it.
 * If the installer isn't code-signed yet, Windows SmartScreen shows "Windows protected your PC": click
   **More info**, then **Run anyway**.
