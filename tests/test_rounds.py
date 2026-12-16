@@ -91,3 +91,14 @@ def test_web_mcp_cli_and_saved_scenarios(capsys, co):
     cli.main(["round-model", c, "--investment", "2000000", "--pre-money", "8000000", "--pool", "10", "--exit", "2000000", "--date", "2026-01-01"])
     out = capsys.readouterr().out
     assert "New money 2,571,428 shares; pool top-up 785,714" in out and "Exit at $2,000,000 after the round" in out
+
+
+def test_a_round_on_a_company_with_no_shares_says_what_is_missing():
+    store = CapTableStore(source="test")
+    c = service.create_company(store, "Empty Labs", "2025-01-01").id
+    records = load_company(store, c)
+    with pytest.raises(ValueError, match="no shares on the cap table yet"):
+        model_round(records, investment=2_000_000, pre_money=8_000_000, pool_percent=10)
+    client = TestClient(app)
+    r = client.post(f"/api/companies/{c}/round-model", json={"investment": 2000000, "pre_money": 8000000, "pool_percent": 10})
+    assert r.status_code == 400 and "founders' stock" in r.json()["detail"]

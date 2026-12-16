@@ -190,6 +190,9 @@ def model_round(records: CompanyRecords, investment: float, pre_money: float, po
     available = sum(max(p["available"], 0) for p in today["pools"])
     pool = dec(pool_percent) / 100
     top_up = 0
+    if existing + available <= 0:
+        # A new company with no stock yet has no price per share: say what is missing instead of failing.
+        raise ValueError("there are no shares on the cap table yet; issue the founders' stock first, then model a round")
     price = dec(pre_money) / (existing + available)
     for _ in range(200):
         converted = convert(records.safes, records.notes, existing + available + top_up, date.fromisoformat(as_of), float(price))

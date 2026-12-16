@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 from typing import Callable
 
@@ -109,11 +111,42 @@ def get_llm_call() -> Callable[[str, str], str] | None:
 # "content": str, "tool_calls": [...] (assistant), "tool_call_id" and "name" (tool)}. Tools are
 # {"name", "description", "parameters": JSON schema}.
 
-def _post_json(url: str, body: dict, headers: dict | None = None) -> dict:
-    request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
-                                     headers={"Content-Type": "application/json", **(headers or {})})
-    with urllib.request.urlopen(request, timeout=_timeout()) as response:
-        return json.loads(response.read())
+RETRY_WAITS = (2.0, 5.0)  # seconds before the second and third try of a request the model's server failed (5xx)
+
+
+def _post_json(url: str, body: dict, headers: dict | None = None, sleep: Callable[[float], None] = time.sleep) -> dict:
+    """POST and read the JSON reply. A 5xx answer is tried again twice: a local Ollama runner that crashed or was still
+    loading the model restarts within seconds, and hosted providers answer 5xx when overloaded. The error that is
+    finally raised carries the server's own message, not only the status."""
+    data = json.dumps(body).encode("utf-8")
+    for attempt in range(len(RETRY_WAITS) + 1):
+        request = urllib.request.Request(url, data=data, method="POST",
+                                         headers={"Content-Type": "application/json", **(headers or {})})
+        try:
+            with urllib.request.urlopen(request, timeout=_timeout()) as response:
+                return json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            if error.code >= 500 and attempt < len(RETRY_WAITS):
+                sleep(RETRY_WAITS[attempt])
+                continue
+            detail = _error_text(error)
+            raise RuntimeError(f"HTTP {error.code}: {detail}" if detail else f"HTTP {error.code}: {error.reason}") from None
+    raise RuntimeError("no reply")  # not reached
+
+
+def _error_text(error: "urllib.error.HTTPError") -> str:
+    try:
+        raw = error.read().decode("utf-8", "replace")
+    except Exception:
+        return ""
+    try:
+        parsed = json.loads(raw)
+        found = parsed.get("error") if isinstance(parsed, dict) else None
+        if isinstance(found, dict):
+            found = found.get("message")
+        return str(found or raw)[:300]
+    except ValueError:
+        return raw.strip()[:300]
 
 
 def _make_ollama_chat(base_url: str, model: str):
