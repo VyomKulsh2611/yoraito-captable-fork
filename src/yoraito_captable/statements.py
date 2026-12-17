@@ -125,7 +125,7 @@ def statement_html(records: CompanyRecords, company, stakeholder_id: str, as_of:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Equity statement: {escape(who['name'])}, {escape(d['company'])}</title>
 <style>
-:root {{ --text:#16201b; --muted:#56625c; --line:#d8dfdb; --accent:#1d6b57; --soft:#e3efea; }}
+:root {{ --text:#10192E; --muted:#5A6274; --line:#E3DED2; --accent:#10192E; --soft:#F5ECD9; }}
 body {{ font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--text); background: #fff; margin: 0; padding: 32px 24px; }}
 main {{ max-width: 860px; margin: 0 auto; }}
 h1 {{ font-size: 22px; margin: 0; letter-spacing: -0.01em; }} h2 {{ font-size: 15px; margin: 28px 0 8px; }}

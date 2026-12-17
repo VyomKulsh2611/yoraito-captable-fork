@@ -320,7 +320,7 @@ function createWindow() {
     minHeight: 600,
     show: false,
     title: tool.name,
-    backgroundColor: "#ffffff",
+    backgroundColor: "#FAF8F3",
     icon: path.join(__dirname, "assets", "icon.ico"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

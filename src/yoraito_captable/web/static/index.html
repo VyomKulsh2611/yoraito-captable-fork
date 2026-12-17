@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yoraito-captable</title>
 <style>
-/* Tokens. Light is the base; dark redefines the same names. Class colours are separate from status colours. */
+/* Tokens. Light is the base; dark redefines the same names. Class colours are separate from status colours.
+   Brand: the Yoraito Labs lockups v2, ink #10192E, paper #FAF8F3, gold #D9A441. On light the accent is ink and links
+   use the gold darkened for text (#91681D, 5:1); on dark the ground is ink and gold is the accent (7.8:1). */
 :root {
-  --bg: #f4f6f5; --surface: #fcfdfc; --sunken: #eef1ef; --line: #dbe1de; --line-strong: #c3ccc7;
-  --text: #15201b; --muted: #56625c; --faint: #7c8782;
-  --accent: #1d6b57; --accent-ink: #f7fbf9; --accent-soft: #e2efea;
+  --bg: #FAF8F3; --surface: #FFFFFF; --sunken: #F3EFE6; --line: #E3DED2; --line-strong: #CFC8B8;
+  --text: #10192E; --muted: #5A6274; --faint: #7A8192;
+  --accent: #10192E; --accent-ink: #FAF8F3; --accent-soft: #F5ECD9; --link: #91681D;
   --attention: #8a4f06; --attention-soft: #fbf0dc; --required: #ab2316; --required-soft: #fbe9e6; --ok: #1d6b57;
   --c1: #2f6f9f; --c2: #1d6b57; --c3: #7a5ab8; --c4: #c0563b; --c5: #6b7f2a; --c6: #9a4f7d; --c7: #4a6670;
   --radius: 6px; --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -18,18 +20,18 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1412; --surface: #151b18; --sunken: #1b2320; --line: #29332f; --line-strong: #3a4642;
-    --text: #e4ebe7; --muted: #9ba7a1; --faint: #76827c;
-    --accent: #5dbb9c; --accent-ink: #0c1311; --accent-soft: #1b3029;
+    --bg: #10192E; --surface: #16213A; --sunken: #1B2742; --line: #26324D; --line-strong: #36435F;
+    --text: #FAF8F3; --muted: #B5BCCB; --faint: #8A93A6;
+    --accent: #D9A441; --accent-ink: #10192E; --accent-soft: #2E2A1F; --link: #D9A441;
     --attention: #e7b25c; --attention-soft: #2e2414; --required: #f08a7c; --required-soft: #34181a; --ok: #5dbb9c;
     --c1: #6fa8d6; --c2: #5dbb9c; --c3: #a98fe0; --c4: #e5876b; --c5: #a9bd5d; --c6: #d58cb9; --c7: #8fb0bb;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1412; --surface: #151b18; --sunken: #1b2320; --line: #29332f; --line-strong: #3a4642;
-  --text: #e4ebe7; --muted: #9ba7a1; --faint: #76827c;
-  --accent: #5dbb9c; --accent-ink: #0c1311; --accent-soft: #1b3029;
+  --bg: #10192E; --surface: #16213A; --sunken: #1B2742; --line: #26324D; --line-strong: #36435F;
+  --text: #FAF8F3; --muted: #B5BCCB; --faint: #8A93A6;
+  --accent: #D9A441; --accent-ink: #10192E; --accent-soft: #2E2A1F; --link: #D9A441;
   --attention: #e7b25c; --attention-soft: #2e2414; --required: #f08a7c; --required-soft: #34181a; --ok: #5dbb9c;
   --c1: #6fa8d6; --c2: #5dbb9c; --c3: #a98fe0; --c4: #e5876b; --c5: #a9bd5d; --c6: #d58cb9; --c7: #8fb0bb;
   color-scheme: dark;
@@ -39,7 +41,7 @@
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
 .num, td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
@@ -49,6 +51,12 @@ a:hover { text-decoration: underline; }
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
 .side { background: var(--surface); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .brand { font-weight: 650; letter-spacing: -0.01em; padding: 0 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand .lockup { display: block; height: 30px; width: auto; margin-left: -6px; }
+.brand .lockup.on-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand .lockup.on-light { display: none; } :root:not([data-theme="light"]) .brand .lockup.on-dark { display: block; } }
+:root[data-theme="dark"] .brand .lockup.on-light { display: none; }
+:root[data-theme="dark"] .brand .lockup.on-dark { display: block; }
 .brand small { display: block; font-weight: 400; color: var(--faint); font-size: 12px; }
 .side select { width: 100%; padding: 7px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
@@ -251,7 +259,7 @@ body.asking .shell { margin-right: 420px; }
 <body>
 <div class="shell">
   <aside class="side" aria-label="Navigation">
-    <div class="brand">yoraito-captable<small>Cap table on this computer</small></div>
+    <div class="brand"><span class="sr-only">yoraito-captable</span><img class="lockup on-light" src="/static/cap-table-lockup-ink-transparent.svg" alt=""><img class="lockup on-dark" src="/static/cap-table-lockup-paper-transparent.svg" alt=""><small>Cap table on this computer</small></div>
     <button class="btn small" id="goto" type="button" style="justify-content:space-between">Go to... <span class="muted">Ctrl K</span></button>
     <button class="btn small" id="askbtn" type="button" style="justify-content:space-between" aria-controls="ask">Ask AI <span class="muted">Ctrl J</span></button>
     <button class="btn small" id="ai-settings-btn" type="button" style="justify-content:space-between">AI settings <span class="muted" id="ai-status">AI: off</span></button>
